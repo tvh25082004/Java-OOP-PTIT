@@ -4,9 +4,15 @@ Welcome to the **OOP-Java-PTIT** repository. This project is a backend RESTful A
 
 ---
 
-## 🏗 System Architecture
+## 🏗 System Architecture & Base Infrastructure
 
-The project is structured into functional layers, running smoothly within a containerized Docker environment. It uses GitLab CI to automatically notify a Telegram channel upon every new push to the repository.
+The project is structured into functional layers, running smoothly within a containerized Docker environment. The base infrastructure includes:
+- **Spring Boot 3 & Java 17**: The core framework providing enterprise-grade REST APIs and GraphQL.
+- **PostgreSQL 15**: Relational database used for robust data storage.
+- **Flyway**: Automates database schema migrations to keep the database state synced with code.
+- **Spring Security & JWT**: Secures endpoints to ensure that only authorized users perform specific actions.
+- **Docker & Docker Compose**: Wraps the entire application and database into easily deployable containers.
+- **GitLab CI**: Automatically notifies a Telegram channel upon every new push to the repository.
 
 ```mermaid
 graph TD;
@@ -37,14 +43,22 @@ graph TD;
 
 ---
 
-## 🚀 Technologies Used
+## ✨ Features
 
-- **Framework**: Java 17 & Spring Boot 3 (Spring Web, Spring Security, Spring Data JPA)
-- **Database**: PostgreSQL 15 & Flyway (Database Migrations)
-- **Authentication**: JWT (JSON Web Tokens)
-- **API Documentation**: Swagger (Springdoc OpenAPI v2)
-- **Deployment**: Docker & Docker Compose
-- **CI/CD**: GitLab CI/CD with custom Telegram bot notifications
+### 1. Unified Authentication (Auth)
+A dedicated `AuthController` handles REST requests for:
+- **User Registration**: Create new user accounts securely with encoded passwords.
+- **User Login**: Validates credentials and generates standard JSON Web Tokens (JWT) for subsequent authenticated requests.
+
+### 2. User CRUD & Management
+The system provides endpoints to perform full **C**reate, **R**ead, **U**pdate, and **D**elete (CRUD) operations on User entities:
+- Admins can query all users, fetch user details, update user profiles natively, and delete accounts.
+
+### 3. GraphQL API integration
+For flexible data querying, the system also features a powerful **GraphQL API**.
+Instead of hitting multiple REST endpoints, clients can query exactly the data they need.
+- **Operations Supported**: `getAllUsers`, `getUserById(id)`, and `me` (retriving current active user context).
+- **Extensible**: The graph schema is heavily extensible, making it incredibly flexible to fetch associated lesson/course data in future iterations.
 
 ---
 
@@ -57,46 +71,38 @@ Running this project locally is incredibly simple thanks to Docker Compose.
 - Ensure ports `8080` (App) and `5432` (PostgreSQL) are available.
 
 ### Start the Application
-
 To spin up the database and the backend application alongside it, simply enter the following command in your terminal:
 
 ```bash
-docker-compose up --build -d
+docker compose up -d
 ```
 
 > [!TIP]
-> The `--build` flag ensures that any new code changes are compiled into the `app` container. The `-d` flag runs the containers in detached (background) mode.
+> The `-d` flag runs the containers in detached (background) mode. Ensure you check `docker compose logs -f` if you wish to see the live boot sequence.
 
 ---
 
-## 📖 API Documentation
+## 📖 API Documentation & Links
 
-We use **Swagger UI** for live, interactive API documentation. 
-Once you have started the application using Docker, you can view the available endpoints and test them directly from your browser.
+Once you have started the application using Docker, you can verify it's working and interact with the endpoints directly from your browser:
 
-**Access Swagger UI:**
-👉 [http://localhost:8080/swagger/api/](http://localhost:8080/swagger/api/)
+### 1. Swagger UI (REST API Docs)
+We use **Swagger** for live, interactive REST API documentation.
+👉 **Access here:** [http://localhost:8080/swagger/api](http://localhost:8080/swagger/api)
 
-All endpoints that do not involve authentication (like the Auth Controller) are accessible without tokens. Protected endpoints require a valid JWT token which you can authorize via the Swagger interface banner.
+All endpoints that do not involve authentication (like Registration/Login) are accessible without tokens. Protected endpoints require a valid JWT token which you can authorize via the "**Authorize**" button in the Swagger interface.
+
+### 2. GraphiQL (GraphQL Interface)
+A built-in interactive in-browser GraphQL IDE is available to test your queries/mutations.
+👉 **Access here:** [http://localhost:8080/graphiql](http://localhost:8080/graphiql)
+You can directly type queries (e.g. `query { getAllUsers { id username } }`) to test the GraphQL layer.
 
 ---
 
 ## 🤖 CI/CD & Telegram Bot Integration
 
 This repository comes with an automated notification pipeline powered by GitLab CI (`.gitlab-ci.yml`). 
-
-Whenever a developer pushes new code (e.g. to the `main` branch), the pipeline will automatically send a stylish notification message via a Telegram Bot to keep the team updated!
-
-**Example Telegram Notification:**
-```
-🚀 Có code mới được Push lên GitLab!
-
-📌 Repository: oop-java-ptit
-🌿 Nhánh: main
-👤 Người đẩy code: trần huy
-📝 Commit: edc11190 - Fix lỗi gõ sai Token Telegram
-🔗 Xem chi tiết
-```
+Whenever a developer pushes new code, the pipeline will automatically send a notification message via a Telegram Bot.
 
 ---
 
