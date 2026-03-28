@@ -1,30 +1,32 @@
 # KẾ HOẠCH PHÁT TRIỂN HỆ THỐNG LMS (LEARNING MANAGEMENT SYSTEM)
 
 ## 1. MÔ TẢ DỰ ÁN
-Đây là hệ thống LMS (Học trực tuyến) - một nền tảng cung cấp khóa học, bài giảng video, tài liệu đính kèm, diễn đàn hỏi đáp (Q&A) và hệ thống bài tập trắc nghiệm (Quiz). Hệ thống được lập trình với Java Spring Boot (Backend) và chuẩn giao tiếp hỗn hợp (REST API + GraphQL).
+Hệ thống LMS (Học trực tuyến) - một nền tảng cung cấp khóa học toàn diện với các tính năng như: quản lý tài khoản, xem video bài giảng, đính kèm tài liệu, diễn đàn hỏi đáp (Q&A), hệ thống bài tập trắc nghiệm (Quiz), thanh toán khoá học và cấp chứng chỉ. Hệ thống sử dụng Java Spring Boot (Backend) và chuẩn giao tiếp hỗn hợp (REST API + GraphQL).
 
 ## 2. HIỆN TRẠNG CODEBASE VÀ KIẾN TRÚC
 Dự án được ứng dụng kiến trúc **Domain-Driven Design (mức cơ bản)** và **Layered Architecture** (Controller/Resolver -> Service -> Repository).
 
-**Cấu trúc thư mục hiện tại:**
-- `security`: Chứa logic xác thực, cấu hình JWT do người dùng cấp, SecurityFilterChain chặn/mở quyền.
-- `auth`: Chứa các REST API (Login, Register) cho việc cấp phát và làm mới Token.
-- `user`: Chứa Model/Entity định nghĩa User và bộ GraphQL (UserResolver) để lấy danh sách/hồ sơ.
-- (Bạn lưu ý mọi cấu trúc khởi tạo sẵn như `course`, `lesson` tôi đã clear sạch thư mục bên trong để các bạn tự tay đắp code).
-
 **Quy tắc thiết kế API (REST vs GraphQL):**
 - **Sử dụng REST API cho:**
-  - Các luồng Authentication & Security (Login, Register, Refresh Token).
-  - Các luồng Upload/Download File Streaming (Upload Video, lưu Tài liệu PDF, cập nhật Avatar) vì GraphQL không tương thích mạnh và xử lý nặng nề với dữ liệu nhị phân (binary/multipart).
+  - Các luồng Authentication & Security (Login, Register, Refresh Token, Phân quyền JWT).
+  - Webhook nhận thanh toán giao dịch (VNPay, Momo).
+  - Các luồng Upload/Download File Streaming (Upload Video, lưu Tài liệu PDF, cập nhật Avatar).
 - **Sử dụng GraphQL cho:**
-  - Mọi thao tác Lấy dữ liệu (Queries), đặc biệt là dữ liệu lồng nhau (Nested Data) thế mạnh của dự án này. Ví dụ: *Chỉ một Query, Frontend có thể lấy toàn bộ `Course`, bao gồm danh sách `Lesson` bên trong, và trong từng `Lesson` lấy được `Quiz` và danh sách tài liệu (`Document`).*
-  - Các thao tác Thêm/Sửa/Xóa (Mutations) như thêm khoá học, tạo bài giảng. Tại sao? Giúp định chuẩn dữ liệu 1 cách tự động (Type-safe) qua file `schema.graphqls`.
+  - Lấy dữ liệu dạng Cây lồng nhau (Nested Data) siêu tốc: *Từ danh mục (Category) -> Khóa học (Course) -> Bài giảng (Lesson) -> Tài liệu (Document) & Bài kiểm tra (Quiz).*
+  - Các thao tác Thêm/Sửa/Xóa (Mutations) thông tin hệ thống (Course, Lesson, Q&A,...). Mọi API sẽ check Authorization Header (chứa JWT) bằng Spring Security.
 
-## 3. SƠ ĐỒ CƠ SỞ DỮ LIỆU (ERD) TỔNG THỂ
+## 3. SƠ ĐỒ CƠ SỞ DỮ LIỆU (ERD) TỔNG THỂ VÀ HOÀN CHỈNH
+
+Dưới đây là sơ đồ cơ sở dữ liệu (Database Schema) làm chuẩn cho toàn bộ dự án. Mọi người bắt buộc dựa vào cấu trúc này để định nghĩa Entity JPA và phát triển tính năng.
 
 ```mermaid
 erDiagram
-    %% Định nghĩa các bảng
+    CATEGORY {
+        UUID id PK
+        String name
+        String description
+    }
+
     USER {
         UUID id PK
         String username
@@ -38,9 +40,11 @@ erDiagram
         UUID id PK
         String title
         String description
+        UUID category_id FK
         UUID instructor_id FK
         Float price
         String status "DRAFT, PUBLISHED"
+        String thumbnail_url
         DateTime created_at
     }
 
@@ -50,6 +54,24 @@ erDiagram
         UUID course_id FK
         Float progress_percentage
         DateTime enrolled_at
+    }
+
+    PAYMENT_TRANSACTION {
+        UUID id PK
+        UUID user_id FK
+        UUID course_id FK
+        Float amount
+        String status "PENDING, SUCCESS, FAILED"
+        String payment_method
+        DateTime transaction_date
+    }
+
+    CERTIFICATE {
+        UUID id PK
+        UUID user_id FK
+        UUID course_id FK
+        DateTime issue_date
+        String certificate_url
     }
 
     LESSON {
@@ -110,61 +132,85 @@ erDiagram
         DateTime created_at
     }
 
+    REVIEW {
+        UUID id PK
+        UUID course_id FK
+        UUID user_id FK
+        Int rating "1 to 5"
+        String comment
+        DateTime created_at
+    }
+
     %% Thiết lập Relationships
-    USER ||--o{ ENROLLMENT : "đăng ký"
+    CATEGORY ||--o{ COURSE : "thuộc về"
+    
+    USER ||--o{ ENROLLMENT : "đăng ký học"
     USER ||--o{ COURSE : "giảng dạy"
-    USER ||--o{ QUIZ_ATTEMPT : "thực hiện"
-    USER ||--o{ QNA_QUESTION : "hỏi"
-    USER ||--o{ QNA_ANSWER : "trả lời"
+    USER ||--o{ PAYMENT_TRANSACTION : "mua khóa học"
+    USER ||--o{ CERTIFICATE : "nhận chứng chỉ"
+    USER ||--o{ QUIZ_ATTEMPT : "làm bài thi"
+    USER ||--o{ QNA_QUESTION : "đặt câu hỏi"
+    USER ||--o{ QNA_ANSWER : "câu trả lời"
+    USER ||--o{ REVIEW : "đánh giá"
     
-    COURSE ||--o{ ENROLLMENT : "sở hữu học viên"
-    COURSE ||--o{ LESSON : "bao gồm"
+    COURSE ||--o{ ENROLLMENT : "danh sách học viên"
+    COURSE ||--o{ PAYMENT_TRANSACTION : "các giao dịch"
+    COURSE ||--o{ CERTIFICATE : "chứng nhận"
+    COURSE ||--o{ LESSON : "bao gồm bài giảng"
+    COURSE ||--o{ REVIEW : "các đánh giá"
     
-    LESSON ||--o{ DOCUMENT : "đính kèm"
+    LESSON ||--o{ DOCUMENT : "tài liệu đính kèm"
     LESSON ||--o{ QUIZ : "mở bài kiểm tra"
     LESSON ||--o{ QNA_QUESTION : "khu vực trao đổi"
     
     QUIZ ||--o{ QUIZ_QUESTION : "chứa các câu hỏi"
-    QUIZ ||--o{ QUIZ_ATTEMPT : "lưu lịch sử làm bài"
+    QUIZ ||--o{ QUIZ_ATTEMPT : "lịch sử làm bài"
 
-    QNA_QUESTION ||--o{ QNA_ANSWER : "chứa các bình luận"
+    QNA_QUESTION ||--o{ QNA_ANSWER : "chi tiết thảo luận"
 ```
 
-## 4. PHÂN CHIA NHIỆM VỤ (PHÙ HỢP TEAM 3 NGƯỜI)
+## 4. CHIẾN LƯỢC PHÂN CHIA NHIỆM VỤ (TEAM 4 NGƯỜI)
 
-Dựa trên cấu trúc phía trên, dự án backend này nên được cô lập và gán cho 3 cá nhân để hạn chế bị xung đột khi Git Merge:
+Để chia nhỏ khối lượng công việc khổng lồ, hạn chế Conflict Code Git, dự án được quy hoạch thành 4 phần biệt lập để 4 người dễ thao tác (từ database Entity lên đến GraphQL Schema):
 
-### 👤 Người Thứ 1: Core System, Auth & Payment (Lead)
-*Bao quát hệ thống dưới, phân quyền bảo mật, thanh toán và xử lý file.*
+### 👤 Người Thứ 1: Security & Auth Module (Chủ Trị Dự Án)
+*Phụ trách móng nền, đăng nhập, phân quyền, cấu hình Security cho toàn thể API hệ thống (Chính là Bạn).*
 - **Nhiệm vụ:**
-  - Hoàn thiện và chặn luồng phân quyền (Authorization) dựa vào token đã có (các Annotation check quyền: `@PreAuthorize("hasRole('ADMIN')")`).
-  - Viết Service **Upload File** (Tích hợp MinIO, chuẩn file cứng trong Disk cục bộ hoặc AWS S3), cung cấp bộ API REST cho phép đính kèm ảnh, video gốc rồi trả ra `url`.
-  - Phụ trách logic `Enrollment` (Học viên vào xem nếu không có record trong Enroll thì chặn API GraphQL báo lỗi 403).
-  - Tương lai: Tích hợp REST nhận Webhook thanh toán (Payment - VNPay/Momo) để động chuyển trạng thái `Enrollment`.
-- **Nơi làm việc (Packages):** `auth`, `core`, `payment`, `enrollment`.
+  - Khởi tạo thư mục gốc, cấu hình DB, setup Gateway/SecurityFilterChain.
+  - Phụ trách luồng User / Registration / Login / JWT Token / Refresh Token (dùng REST API).
+  - Phân quyền (Role: ADMIN, INSTRUCTOR, STUDENT) - cấu hình chặn request bảo mật để 3 người còn lại ráp Annotations (`@PreAuthorize`) vào Resolver.
+  - Thiết lập Entity JPA cho bảng `USER` chuẩn xác nhất để làm gốc.
+- **Nơi làm việc:** `auth`, `user` (Account Info), `security`, thư mục config hệ thống.
 
-### 👤 Người Thứ 2: Learning Management (Course & Lesson Dev)
-*Phụ trách xương sống hiển thị trải nghiệm học trực tuyến của Hệ Thống LMS.*
+### 👤 Người Thứ 2: Content & Core Learning (Course Manager)
+*Phụ trách xương sống nội dung học tập và thiết lập Bài Giảng.*
 - **Nhiệm vụ:**
-  - Viết Model, Repository, Service và GraphQL Resolver của 3 bảng `Course`, `Lesson`, `Document`.
-  - Xây dựng 2 luồng Queries:
-    1. Các khoá học Public ngoài trang chủ (đơn giản, nhanh).
-    2. Giao diện Cây bài giảng (TreeView Content) để FrontEnd load sau khi User truy cập. Dùng GraphQL lồng trọn `Lesson` bên trong `Course`, và `Document` bên trong `Lesson`.
-  - Nắm chặt luồng Mutation cho Teacher/Admin Update cấu trúc bài giảng. Tái sử dụng File Service của "Người 1" để dán `video_url`.
-- **Nơi làm việc (Packages):** `course`, `lesson`.
-- **Quy tắc code:** Dùng GraphQL Type mạnh, chú trọng vào Entity Mapping.
+  - Viết Model, Repository, Service và GraphQL Resolver của 4 bảng chính: `CATEGORY`, `COURSE`, `LESSON`, `DOCUMENT`.
+  - Quản lý Upload File luồng (REST API riêng biệt đưa lên AWS S3 hoặc cục bộ) để hứng `video_url` và `file_url`.
+  - Làm luồng Queries: Cây dữ liệu lồng ghép (từ Category -> Course -> danh sách Lesson -> tài liệu đính kèm).
+- **Nơi làm việc:** `course`, `lesson`, `category`, `upload`.
 
-### 👤 Người Thứ 3: Interactive, Evaluation & Gen-AI (Quiz & Q&A Dev)
-*Đóng vai trò khiến LMS trở nên linh động (interactive) và ra tính năng lõi phục vụ đánh giá.*
+### 👤 Người Thứ 3: Student Interaction, Payment & Tracking (User Experience)
+*Quản lý giao dịch mua bán, tiến trình học và các tương tác của Học Viên dưới khóa học.*
 - **Nhiệm vụ:**
-  - Làm GraphQL Model và Mutatations cho mục Bình Luận / Hỏi Đáp (Học viện comment vào video `QnA_Question`, Teacher reply `QnA_Answer`).
-  - Hệ thống Quiz: Giảng viên ra đề thủ công lưu vào `Quiz_Question`. Học viên gửi Mutation Submit làm bài -> Máy chấm -> Update vào `Quiz_Attempt` xem Pass hay Fail.
-  - **Gen-AI Feature (Tùy chọn ăn điểm):** Xây dựng Service đọc nội dung `content_text` của `Lesson`, gửi prompt qua OpenAPI/Gemini theo khuôn khổ yêu cầu trả về chuẩn 1 mảng JSON. Mapping nó và tự lưu bộ câu hỏi vào database (Tạo Quiz tự động bằng AI).
-- **Nơi làm việc (Packages):** `qna`, `quiz`, `ai`.
-- **Quy tắc code:** Phối hợp với Người Thứ 2 để đính kèm (Resolve) danh sách `Quiz` vào `Lesson` trên file GraphQL schema.
+  - Quản lý `ENROLLMENT` (Ghi danh khoá học) và theo dõi tiến trình (Tỉ lệ % hoàn thành).
+  - Tích hợp cổng Thanh toán REST API (`PAYMENT_TRANSACTION`), khi người dùng trả tiền xong bằng VNPay => gọi tự động đổi cờ `ENROLLMENT`.
+  - Quản lý luồng Bình luận/Hỏi Đáp bài giảng (GraphQL Mutation/Query cho `QNA_QUESTION`, `QNA_ANSWER` trong từng Lesson).
+  - Mục Đánh giá khóa học (`REVIEW`).
+- **Nơi làm việc:** `enrollment`, `payment`, `qna`, `review`.
+
+### 👤 Người Thứ 4: Evaluation, Quiz & Certification (Assessment System)
+*Phụ trách hệ thống chấm điểm bài kiểm tra tự động và cấp phát giấy chứng nhận.*
+- **Nhiệm vụ:**
+  - Khởi tạo hệ thống kiểm tra `QUIZ`, ngân hàng `QUIZ_QUESTION`.
+  - Theo dõi kết quả của User gửi bài nộp: ghi nhận vào `QUIZ_ATTEMPT`, chấm tự động lấy điểm (Score).
+  - Xây dựng API (REST hoặc Graph) Cấp phát chứng chỉ `CERTIFICATE` dạng PDF trả về cho User đối với Học Viên hoàn thành 100% Course (Passed mọi Quiz).
+  - (Tính năng Nâng cao AI): Gọi API sang OpenAI/Gemini để auto gen bảng `QUIZ_QUESTION` từ nội dung text của Bài giảng (`content_text`).
+- **Nơi làm việc:** `quiz`, `certificate`, (nếu có: `ai_service`).
 
 ---
 
-> **Lưu ý Quản Lý Repo:**
-> - Các bạn nên thống nhất cách format ngày giờ trước (`String` dạng ISO hay để UNIX Timestamp).
-> - File `src/main/resources/graphql/schema.graphqls` là file chia sẻ chung. Vì GraphQL gom tụ một file tổng, các bạn phải chia Branch theo Feature và cẩn trọng khi Merge Pull Request vào Main để tránh xung đột định dạng Schema.
+> **Lưu ý Thống Nhất Core Backend:**
+> 1. Người số 1 (Auth/JWT) đóng vai trò chốt chặn đầu tiên. Hãy setup chuẩn JWT Auth và push lên `main` để 3 người còn lại kéo (pull) về.
+> 2. Các bạn nên thống nhất kiểu Date dùng chung: ISO Serialization hay Timestamp trên file `schema.graphqls`.
+> 3. Tuyệt đối chỉ chỉnh code trong Domain Package được phân chia, không chắp vá sang code Package của người khác để phòng rủi ro gãy Logic liên đới.
