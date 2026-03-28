@@ -31,3 +31,6 @@ CREATE TABLE lessons (
     title VARCHAR(255) NOT NULL,
     content TEXT
 );
+
+
+#
