@@ -2,7 +2,6 @@ package com.example.lms.user.service;
 
 import com.example.lms.user.dto.UserDto;
 import com.example.lms.user.entity.User;
-import com.example.lms.user.enums.Role;
 import com.example.lms.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -30,37 +29,6 @@ public class UserService {
         return userRepository.findById(id)
                 .map(this::mapToDto)
                 .orElse(null);
-    }
-
-    @Transactional
-    public UserDto createUser(String username, String email, String password, Role role) {
-        User user = User.builder()
-                .username(username)
-                .email(email)
-                .password(password) // Remember to hash password in a real app
-                .role(role)
-                .build();
-        User saved = userRepository.save(user);
-        return mapToDto(saved);
-    }
-
-    @Transactional
-    public UserDto updateUser(UUID id, String username, String email, Role role) {
-        return userRepository.findById(id).map(user -> {
-            user.setUsername(username);
-            user.setEmail(email);
-            if (role != null) user.setRole(role);
-            return mapToDto(userRepository.save(user));
-        }).orElse(null);
-    }
-
-    @Transactional
-    public boolean deleteUser(UUID id) {
-        if (userRepository.existsById(id)) {
-            userRepository.deleteById(id);
-            return true;
-        }
-        return false;
     }
 
     private UserDto mapToDto(User user) {
