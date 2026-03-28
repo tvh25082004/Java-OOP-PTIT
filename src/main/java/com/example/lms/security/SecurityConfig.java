@@ -50,6 +50,9 @@ public class SecurityConfig {
                                 "/configuration/ui",
                                 "/configuration/security",
                                 "/swagger-ui/**",
+                                "/swagger/api/**",
+                                "/swagger/api",
+                                "/swagger/swagger-ui/**",
                                 "/webjars/**",
                                 "/swagger-ui.html"
                         ).permitAll()
