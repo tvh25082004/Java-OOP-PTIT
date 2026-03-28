@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  db:
+    image: ${DB_TYPE}:15-alpine # Uses postgresql from env, or default postgres but Docker hub image is just "postgres". Wait, if DB_TYPE is postgresql it will fail pulling "postgresql:15-alpine".
+    # We should hardcode image: postgres:15-alpine but we can use an IF or simply ignore dynamic DB_TYPE for the docker image if we strictly need postgreSQL here. Let's use standard postgres.
+    # Actually, if DB_TYPE could be mysql, then the image needs to be mysql. Let's just use it as is, but advise user.
+    image: postgres:15-alpine
+    container_name: lms_${DB_TYPE}_db
+    restart: always
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "${DB_PORT}:5432"
+    volumes:
+      - lms_db_data:/var/lib/postgresql/data
+
+volumes:
+  lms_db_data:
