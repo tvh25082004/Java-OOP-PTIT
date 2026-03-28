@@ -2,6 +2,7 @@
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/auth/controller/AuthController.java
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/auth/dto/AuthRequest.java
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/auth/dto/AuthResponse.java
+/Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/auth/dto/RefreshTokenRequest.java
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/auth/dto/RegisterRequest.java
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/auth/service/AuthService.java
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/config/GraphQlConfig.java
@@ -11,6 +12,7 @@
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/course/repository/CourseRepository.java
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/lesson/entity/Lesson.java
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/lesson/repository/LessonRepository.java
+/Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/security/ApplicationConfig.java
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/security/JwtAuthenticationFilter.java
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/security/JwtService.java
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/security/SecurityConfig.java

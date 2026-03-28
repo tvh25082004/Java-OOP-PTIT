@@ -8,6 +8,8 @@ import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.stereotype.Controller;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 import java.util.UUID;
@@ -24,30 +26,18 @@ public class UserResolver {
     }
 
     @QueryMapping
+    public UserDto me() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || auth.getPrincipal().equals("anonymousUser")) {
+            return null; // Or throw an exception for unauthorized access
+        }
+        com.example.lms.user.entity.User currentUser = (com.example.lms.user.entity.User) auth.getPrincipal();
+        return userService.getUserById(currentUser.getId());
+    }
+
+    @QueryMapping
     public UserDto getUserById(@Argument UUID id) {
         return userService.getUserById(id);
     }
 
-    @MutationMapping
-    public UserDto createUser(
-            @Argument String username,
-            @Argument String email,
-            @Argument String password,
-            @Argument Role role) {
-        return userService.createUser(username, email, password, role);
-    }
-
-    @MutationMapping
-    public UserDto updateUser(
-            @Argument UUID id,
-            @Argument String username,
-            @Argument String email,
-            @Argument Role role) {
-        return userService.updateUser(id, username, email, role);
-    }
-
-    @MutationMapping
-    public Boolean deleteUser(@Argument UUID id) {
-        return userService.deleteUser(id);
-    }
 }

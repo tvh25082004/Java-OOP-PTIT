@@ -31,4 +31,18 @@ public class AuthController {
     ) {
         return ResponseEntity.ok(authService.authenticate(request));
     }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponse> refresh(
+            @RequestBody com.example.lms.auth.dto.RefreshTokenRequest request
+    ) {
+        return ResponseEntity.ok(authService.refreshToken(request));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout() {
+        // Stateless JWT logout is handled on client side by clearing tokens.
+        // Returning 200 OK signals the client to do so.
+        return ResponseEntity.ok("Logged out successfully");
+    }
 }

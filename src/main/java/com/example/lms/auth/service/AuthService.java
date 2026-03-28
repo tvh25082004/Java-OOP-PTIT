@@ -33,8 +33,10 @@ public class AuthService {
         userRepository.save(user);
         
         var jwtToken = jwtService.generateToken(user);
+        var refreshToken = jwtService.generateRefreshToken(user);
         return AuthResponse.builder()
                 .token(jwtToken)
+                .refreshToken(refreshToken)
                 .build();
     }
 
@@ -48,8 +50,26 @@ public class AuthService {
         var user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow();
         var jwtToken = jwtService.generateToken(user);
+        var refreshToken = jwtService.generateRefreshToken(user);
         return AuthResponse.builder()
                 .token(jwtToken)
+                .refreshToken(refreshToken)
                 .build();
+    }
+
+    public AuthResponse refreshToken(com.example.lms.auth.dto.RefreshTokenRequest request) {
+        String username = jwtService.extractUsername(request.getRefreshToken());
+        if (username != null) {
+            var user = userRepository.findByUsername(username)
+                    .orElseThrow();
+            if (jwtService.isTokenValid(request.getRefreshToken(), user)) {
+                var accessToken = jwtService.generateToken(user);
+                return AuthResponse.builder()
+                        .token(accessToken)
+                        .refreshToken(request.getRefreshToken())
+                        .build();
+            }
+        }
+        throw new RuntimeException("Invalid refresh token");
     }
 }

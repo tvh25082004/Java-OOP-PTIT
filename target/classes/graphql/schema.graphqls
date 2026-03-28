@@ -18,10 +18,7 @@ enum Role {
 type Query {
     getAllUsers: [UserDto]
     getUserById(id: UUID!): UserDto
+    me: UserDto
 }
 
-type Mutation {
-    createUser(username: String!, email: String!, password: String!, role: Role!): UserDto
-    updateUser(id: UUID!, username: String!, email: String!, role: Role): UserDto
-    deleteUser(id: UUID!): Boolean
-}
+

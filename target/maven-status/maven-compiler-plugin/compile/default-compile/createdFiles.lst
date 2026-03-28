@@ -21,9 +21,12 @@ com/example/lms/auth/dto/RegisterRequest$RegisterRequestBuilder.class
 com/example/lms/auth/dto/AuthResponse$AuthResponseBuilder.class
 com/example/lms/user/enums/Role.class
 com/example/lms/lesson/entity/Lesson$LessonBuilder.class
+com/example/lms/auth/dto/RefreshTokenRequest$RefreshTokenRequestBuilder.class
 com/example/lms/user/service/UserService.class
 com/example/lms/auth/dto/AuthRequest.class
+com/example/lms/security/ApplicationConfig.class
 com/example/lms/user/repository/UserRepository.class
+com/example/lms/auth/dto/RefreshTokenRequest.class
 com/example/lms/auth/dto/AuthRequest$AuthRequestBuilder.class
 com/example/lms/course/entity/Course.class
 com/example/lms/user/entity/User$UserBuilder.class

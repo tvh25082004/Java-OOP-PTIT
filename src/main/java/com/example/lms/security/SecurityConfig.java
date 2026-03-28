@@ -52,9 +52,11 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger/api/**",
                                 "/swagger/api",
+                                "/swagger/api/",
                                 "/swagger/swagger-ui/**",
                                 "/webjars/**",
-                                "/swagger-ui.html"
+                                "/swagger-ui.html",
+                                "/error"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
