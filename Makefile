@@ -5,7 +5,6 @@ Port ?= 8080
 MSG ?= "Auto commit via Makefile"
 BRANCH ?= $(shell git rev-parse --abbrev-ref HEAD)
 
-# Rule mặc định khi chỉ gõ 'make'
 .DEFAULT_GOAL := help
 
 help: ## Hiển thị thông tin hướng dẫn các lệnh Make
