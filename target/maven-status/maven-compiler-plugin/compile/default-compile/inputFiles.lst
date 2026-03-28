@@ -6,6 +6,8 @@
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/auth/dto/RegisterRequest.java
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/auth/service/AuthService.java
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/config/GraphQlConfig.java
+/Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/config/GraphiQLController.java
+/Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/config/SetupLocalData.java
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/config/WebConfig.java
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/security/ApplicationConfig.java
 /Users/tranvanhuy/Desktop/PTIT/oop-java-ptit/src/main/java/com/example/lms/security/JwtAuthenticationFilter.java

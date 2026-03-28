@@ -64,13 +64,14 @@ Instead of hitting multiple REST endpoints, clients can query exactly the data t
 
 ## ⚙️ Getting Started
 
-Running this project locally is incredibly simple thanks to Docker Compose. 
+Running this project can be done in two ways: Full Docker mode (Production-like) or Local Development mode (Hot Reload).
 
 ### Prerequisites
 - Docker & Docker Compose installed on your system.
+- Java 17 and Maven (if running locally natively).
 - Ensure ports `8080` (App) and `5432` (PostgreSQL) are available.
 
-### Start the Application
+### Cách 1: Chạy Full Bằng Docker (Dành cho Deploy / Chạy nhanh)
 To spin up the database and the backend application alongside it, simply enter the following command in your terminal:
 
 ```bash
@@ -79,6 +80,19 @@ docker compose up -d
 
 > [!TIP]
 > The `-d` flag runs the containers in detached (background) mode. Ensure you check `docker compose logs -f` if you wish to see the live boot sequence.
+
+### Cách 2: Chạy Local Development (Dành cho lúc Code tính năng mới)
+Để không phải tốn thời gian build lại Docker mỗi khi sửa code, bạn nên chạy code Spring Boot trực tiếp trên máy và chỉ dùng Docker để chạy Database.
+
+1. **Khởi động Database:**
+   ```bash
+   docker compose up -d db
+   ```
+2. **Khởi động Spring Boot:**
+   - **Xài IDE:** Mở IntelliJ IDEA / Eclipse, tìm tới file `LmsApplication.java` và bấm nút **Run / Debug**.
+   - **Xài Terminal:** Chạy lệnh `./mvnw spring-boot:run`
+3. **Cập nhật code:**
+   Mỗi khi bạn code xong một chức năng mới, chỉ cần ấn nút **Rerun** trên IDE, hệ thống sẽ tự động khởi động lại siêu nhanh thay vì phải chờ Docker Build.
 
 ---
 
