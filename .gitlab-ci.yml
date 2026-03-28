@@ -1,21 +1,16 @@
 stages:
-  - notify_zalo
+  - notify_telegram
 
-send_zalo_notification:
-  stage: notify_zalo
+send_telegram_notification:
+  stage: notify_telegram
   image: curlimages/curl:latest
   script:
     - >
-      PAYLOAD=$(cat <<EOF
-      {
-        "chat_id": "$ZALO_CHAT_ID",
-        "text": "🚀 Có code mới được Push lên GitLab!\n\n📌 Repository: $CI_PROJECT_NAME\n🌿 Nhánh: $CI_COMMIT_REF_NAME\n👤 Người đẩy code: $GITLAB_USER_NAME\n📝 Commit: $CI_COMMIT_SHORT_SHA - $CI_COMMIT_TITLE\n🔗 Xem chi tiết: $CI_PROJECT_URL/-/commit/$CI_COMMIT_SHA"
-      }
-      EOF
-      )
+      MESSAGE="🚀 <b>Có code mới được Push lên GitLab!</b>%0A%0A📌 <b>Repository:</b> $CI_PROJECT_NAME%0A🌿 <b>Nhánh:</b> $CI_COMMIT_REF_NAME%0A👤 <b>Người đẩy code:</b> $GITLAB_USER_NAME%0A📝 <b>Commit:</b> $CI_COMMIT_SHORT_SHA - $CI_COMMIT_TITLE%0A🔗 <a href=\"$CI_PROJECT_URL/-/commit/$CI_COMMIT_SHA\">Xem chi tiết</a>"
     - >
-      curl -s -X POST "https://bot-api.zaloplatforms.com/bot$ZALO_BOT_TOKEN/sendMessage"
-      -H "Content-Type: application/json"
-      -d "$PAYLOAD"
+      curl -s -X POST "https://api.telegram.org/bot7993944890:AAEVu0CpRw9fC6YesbyEK4TQ5qcQgFFChnk/sendMessage" \
+      -d chat_id="8037388084" \
+      -d text="$MESSAGE" \
+      -d parse_mode="HTML"
   rules:
     - if: $CI_COMMIT_BRANCH
