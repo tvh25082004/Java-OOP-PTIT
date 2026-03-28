@@ -3,10 +3,14 @@ stages:
 
 send_telegram_notification:
   stage: notify_telegram
-  image: curlimages/curl:latest
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache curl git
   script:
+    - git fetch --unshallow || git fetch --all || true
+    - RANKING=$(git shortlog -s -n | awk '{commits=$1; $1=""; name=$0; sub(/^ /, "", name); print "🏅 " name ": " commits " commits%0A"}' | tr -d '\n')
     - >
-      MESSAGE="🚀 <b>Có code mới được Push lên GitLab!</b>%0A%0A📌 <b>Repository:</b> $CI_PROJECT_NAME%0A🌿 <b>Nhánh:</b> $CI_COMMIT_REF_NAME%0A👤 <b>Người đẩy code:</b> $GITLAB_USER_NAME%0A📝 <b>Commit:</b> $CI_COMMIT_SHORT_SHA - $CI_COMMIT_TITLE%0A🔗 <a href=\"$CI_PROJECT_URL/-/commit/$CI_COMMIT_SHA\">Xem chi tiết</a>"
+      MESSAGE="🚀 <b>New code pushed to GitLab!</b>%0A%0A📌 <b>Repository:</b> $CI_PROJECT_NAME%0A🌿 <b>Branch:</b> $CI_COMMIT_REF_NAME%0A👤 <b>Pushed by:</b> $GITLAB_USER_NAME%0A📝 <b>Commit:</b> $CI_COMMIT_SHORT_SHA - $CI_COMMIT_TITLE%0A🔗 <a href=\"$CI_PROJECT_URL/-/commit/$CI_COMMIT_SHA\">View details</a>%0A%0A🏆 <b>Top Contributors:</b>%0A$RANKING%0A👉 <b>Next tasks:</b> <a href=\"https://app.asana.com/1/1213851882954774/project/1213837471912690/list/1213837471912709\">Check Asana here</a>"
     - >
       curl -s -X POST "https://api.telegram.org/bot7993944890:AAEVuOCpRw9fC6YesbyEK4TQ5qcQgFFChnk/sendMessage"
       -d "chat_id=-5120554576"
