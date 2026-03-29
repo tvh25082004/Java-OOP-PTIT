@@ -125,3 +125,4 @@ Whenever a developer pushes new code, the pipeline will automatically send a not
 - **Data Models**: Add new entities in `src/main/java/com/example/lms/*/entity`.
 - **Database Scripts**: Place SQL migration scripts in `src/main/resources/db/migration/`. Flyway will apply them automatically on boot.
 - **Environment Variables**: Make sure you have an `.env` file specifying your configured database credentials and `JWT_SECRET`. Docker Compose naturally picks these up to run the services.
+# Java-OOP-PTIT
